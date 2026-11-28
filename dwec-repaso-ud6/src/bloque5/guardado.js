@@ -17,11 +17,12 @@ export function guardarJSON(storage, clave, valor) {
 //        asignacionesATexto(new Map([["Lucía", [1, 2]]])) → '[["Lucía",[1,2]]]'
 //        textoAAsignaciones('[["Lucía",[1,2]]]')          → Map(1) { "Lucía" => [1, 2] }
 export function asignacionesATexto(mapa) {
-  throw new Error("Sin hacer");
+  return JSON.stringify([...mapa])
 }
 
 export function textoAAsignaciones(texto) {
-  throw new Error("Sin hacer");
+  const mapa = new Map(JSON.parse(texto))
+  return mapa
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -30,14 +31,23 @@ export function textoAAsignaciones(texto) {
 //        - lo guardado no es JSON válido (alguien lo ha tocado desde las DevTools): ¡que no reviente!
 //        Un 0, un "" o un false guardados SÍ son valores válidos.
 export function leerJSON(storage, clave, porDefecto) {
-  throw new Error("Sin hacer");
+  const datosGuardados = storage.getItem(clave);
+  if(datosGuardados === null || datosGuardados === "null") {
+    return porDefecto;
+  }
+  try {
+    return JSON.parse(datosGuardados);
+  } catch (error) {
+    return porDefecto;
+  }
 }
 
 // ✍️ 2 · Lo que devolvería un toJSON() de Reparacion: un objeto PLANO con todo lo necesario para reconstruirla.
 //        { tipo, id, cliente, bici, horas, entrada: la fecha en texto ISO (toISOString), estado, piezas }
 //        (JSON.stringify(reparacion) solo ve las propiedades públicas: sin estado, ni piezas, ni tipo)
 export function reparacionAJSON(reparacion) {
-  throw new Error("Sin hacer");
+  const { tipo, id, cliente, bici, horas, entrada, estado, piezas } = reparacion;
+  return { tipo, id, cliente, bici, horas, entrada: entrada.toISOString(), estado, piezas }
 }
 
 // ✍️ 3 · La fábrica inversa (el «static desde(datos)» de la UD6): de esos datos planos, otra vez una instancia.
@@ -45,11 +55,35 @@ export function reparacionAJSON(reparacion) {
 //        - conserva el id y la fecha de entrada (el constructor admite { id, entrada });
 //        - vuelve a añadir sus piezas, y recupera el estado con empezar() / terminar() (estado no se puede asignar).
 export function reparacionDesdeJSON(datos) {
-  throw new Error("Sin hacer");
+  let clase;
+  if(datos.tipo === "urgente") {
+    clase = new ReparacionUrgente(datos.cliente, datos.bici, datos.horas, { id: datos.id, entrada: datos.entrada })
+  } else {
+    clase = new Reparacion(datos.cliente, datos.bici, datos.horas, { id: datos.id, entrada: datos.entrada })
+  }
+  for(const pieza of datos.piezas) {
+    clase.anadirPieza(pieza.nombre, pieza.precio)
+  }
+  if(datos.estado === "en-taller" || datos.estado === "lista") clase.empezar();
+  if(datos.estado === "lista") clase.terminar();
+
+  return clase;
 }
 
 // ✍️ 4 · Las reparaciones guardadas en la clave "taller:reparaciones" (un array de datos planos), como INSTANCIAS.
 //        Si no hay nada, está roto o no es un array: []. Las que no se pueden reconstruir se saltan.
 export function cargarReparaciones(storage) {
-  throw new Error("Sin hacer");
+  const datos = leerJSON(storage, "taller:reparaciones", [])
+  if(!Array.isArray(datos)) {
+    return []
+  }
+  const reparaciones = [];
+  for(const d of datos) {
+    try {
+      reparaciones.push(reparacionDesdeJSON(d))
+    } catch (error) {
+
+    }
+  }
+  return reparaciones;
 }
