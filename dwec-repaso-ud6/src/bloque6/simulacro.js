@@ -23,8 +23,60 @@
 //   ➕ 6. OPCIONAL, para ir a por nota (no cuenta en los 5 puntos).
 //      Al recargar la página (otra crearRecepcion con el MISMO storage) las refs ya recibidas no se repiten.
 //      Si lo guardado en "taller:recibidas" está roto o no es un array, se empieza de cero sin reventar.
+import { guardarJSON } from "../bloque5/guardado.js";
 import { ErrorTaller } from "../modelo/errores.js";
 
 export function crearRecepcion(taller, { url, storage, fetchFn = fetch, limite = 3000 }) {
-  throw new Error("Sin hacer");
+  const recibidas = new Set();
+  let enCurso = null;
+  async function recibirDeVerdad() {
+    let res;
+    const controller = new AbortController();
+    const reloj = setTimeout(() => controller.abort(), limite)
+    try {
+      res = await fetchFn(url, { signal: controller.signal })  
+    } catch (error) {
+      if(error.name === "AbortError") {
+        throw new ErrorTaller("Tiempo agotado")
+      }
+      throw new ErrorTaller("Sin conexión con el servidor")
+    } finally {
+      clearTimeout(reloj);
+    }
+    
+    if(!res.ok) {
+      throw new ErrorTaller(`HTTP ${res.status} en ${url}`, { status: res.status})
+    }
+    let lista;
+    try {
+      lista = await res.json()
+    } catch (error) {
+      throw new ErrorTaller("La respuesta no es JSON")
+    }
+    
+    const recuento = { nuevas: 0, repetidas: 0, saltadas: 0}
+    for(const { ref, cliente, bici, horas, urgente } of lista) {
+      if(recibidas.has(ref)) {
+        recuento.repetidas++;
+        continue;
+      }
+      try {
+        taller.nuevaReparacion( {cliente, bici, horas, urgente})
+        recuento.nuevas++;
+        recibidas.add(ref)
+      } catch (error) {
+        recuento.saltadas++;
+      }
+    }
+    guardarJSON(storage, "taller:recibidas", [...recibidas])
+    return recuento;
+  }
+  return {
+    recibir() {
+      if(enCurso === null) {
+        enCurso = recibirDeVerdad().finally(() => enCurso = null)
+      }
+      return enCurso;
+    }
+  }
 }
