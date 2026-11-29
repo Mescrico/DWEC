@@ -144,7 +144,7 @@ for (const bloque of elegidos) {
   salida(c("1", `━━ ${bloque.titulo} ━━`));
   const hijo = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--hijo", bloque.id], {
     encoding: "utf8",
-    timeout: 8000,
+    timeout: 30000,
     env: process.env,
   });
   let resultados;

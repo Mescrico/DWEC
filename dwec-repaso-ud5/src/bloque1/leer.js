@@ -23,19 +23,29 @@ export function clientes(raiz, estado) {
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · Cuántas reparaciones urgentes hay (las que tienen la clase urgente).
 export function contarUrgentes(raiz) {
-  throw new Error("Sin hacer");
+  const urgentes = raiz.querySelectorAll(`.reparacion.urgente`)
+  return urgentes.length
 }
 
 // 🪜 2 · Desde CUALQUIER elemento de dentro de una tarjeta (el botón, el span del botón, el h3…),
 //        el id de su reparación, como NÚMERO. Si el elemento no está dentro de ninguna tarjeta, null.
 export function idDe(elemento) {
-  throw new Error("Sin hacer");
+  const tarjeta = elemento.closest("[data-id]")
+  if(tarjeta === null) {
+    return null;
+  }
+  return Number(tarjeta.dataset.id)
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
 // ✍️ 1 · La suma de las horas (data-horas) de las reparaciones «pendiente». Con la página de ejemplo, 2.5.
 export function horasPendientes(raiz) {
-  throw new Error("Sin hacer");
+  const horas = raiz.querySelectorAll(`.reparacion.estado-pendiente`);
+  let totalHoras = 0;
+  for(const hora of horas) {
+    totalHoras += Number(hora.dataset.horas)
+  }
+  return totalHoras
 }
 
 // ✍️ 2 · Cambia el estado de una tarjeta y devuelve el que tenía.
@@ -44,11 +54,22 @@ export function horasPendientes(raiz) {
 //        - las demás clases (reparacion, urgente…) no se tocan.
 //        marcarEstado(tarjeta, "lista") → "pendiente"   (si la tarjeta estaba pendiente)
 export function marcarEstado(tarjeta, estado) {
-  throw new Error("Sin hacer");
+  const estadoAnterior = tarjeta.dataset.estado
+  tarjeta.classList.remove("estado-pendiente", "estado-en-taller", "estado-lista")
+  tarjeta.classList.add(`estado-${estado}`)
+  tarjeta.dataset.estado = estado;
+  return estadoAnterior
 }
 
 // ➕ OPCIONAL (para ir a por nota) · Recorre el árbol hacia abajo: el id (número) de la SIGUIENTE tarjeta que tiene el mismo estado
 //        que esta, o null si no hay ninguna más abajo. Solo mira las que van después, no las de antes.
 export function siguienteIgual(tarjeta) {
-  throw new Error("Sin hacer");
+  let abajo = tarjeta.nextElementSibling;
+  while(abajo) {
+    if(abajo.dataset.estado === tarjeta.dataset.estado) {
+      return Number(abajo.dataset.id)
+    }
+    abajo = abajo.nextElementSibling;
+  }
+  return null
 }
