@@ -31,7 +31,10 @@ export function crearBoton(accion, icono, texto) {
 // 🪜 ESCALERA ──────────────────────────────────────────────────────────────────
 // 🪜 1 · Un párrafo con esa clase y ese texto: crearDato("bici", "Orbea") → <p class="bici">Orbea</p>
 export function crearDato(clase, texto) {
-  throw new Error("Sin hacer");
+  const parrafo = document.createElement("p");
+  parrafo.classList.add(clase)
+  parrafo.textContent = texto
+  return parrafo
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -45,7 +48,23 @@ export function crearDato(clase, texto) {
 //            «lista»     → ninguno
 //        ¡Ojo! El cliente y la bici los escribe la gente en un formulario: nada de innerHTML con ellos.
 export function crearTarjeta(reparacion) {
-  throw new Error("Sin hacer");
+  const tarjeta = document.createElement("li")
+  tarjeta.classList.add("reparacion", `estado-${reparacion.estado}`)
+  if(reparacion.tipo === "urgente") {
+    tarjeta.classList.add("urgente")
+  }
+  tarjeta.dataset.id = reparacion.id
+  tarjeta.dataset.estado = reparacion.estado
+  const cliente = document.createElement("h3")
+  cliente.className = "cliente"
+  cliente.textContent = reparacion.cliente
+  tarjeta.append(cliente, crearDato("bici", reparacion.bici), crearDato("tipo", reparacion.tipo), crearDato("total", `${reparacion.total.toFixed(2)} €`), crearDato("estado", reparacion.estado))
+  if(reparacion.estado === "pendiente") {
+    tarjeta.append(crearBoton("empezar", "🔧", "Empezar"))
+  } else if(reparacion.estado === "en-taller") {
+    tarjeta.append(crearBoton("terminar", "✅", "Terminar"))
+  }
+  return tarjeta;
 }
 
 // ✍️ 2 · Pinta la lista desde el modelo. Cada vez que se llama, la lista queda SOLO con estas tarjetas
@@ -55,5 +74,41 @@ export function crearTarjeta(reparacion) {
 //        No cambies el array que te pasan (puede ser el del taller). Si está vacío, la lista tiene un
 //        único <li class="vacio">No hay reparaciones</li>.
 export function pintarLista(lista, reparaciones) {
-  throw new Error("Sin hacer");
+  //Primero limpiamos la lista
+  lista.replaceChildren()
+  //Comprobamos si hay reparaciones para pintar en la lista
+  if(reparaciones.length === 0) {
+    //Metemos a la lista una tarjeta diciendo que no hay reparaciones
+    const vacio = document.createElement("li")
+    vacio.className = "vacio"
+    vacio.textContent = "No hay reparaciones"
+    lista.replaceChildren(vacio);
+    return
+  }
+  
+  //Funcion auxiliar para ver si es urgente
+  const urgentesPrimero = (r) => r.tipo === "urgente";
+
+  //Hacemos sort de la copia de reparaciones
+  const ordenadas = [...reparaciones].sort((a, b) => {
+    //Vemos si son urgentes
+    const esUrgenteA = urgentesPrimero(a);
+    const esUrgenteB = urgentesPrimero(b);
+    //Comprobamos si son los dos true o false, si lo son se ordena por fecha
+    //Si a es urgente va delante (-1) si es false va detras (1)
+    const porUrgencia = esUrgenteA === esUrgenteB ? 0 : esUrgenteA ? -1 : 1;
+    //Comprobamos por fecha
+    const difFecha = new Date(a.entrada) - new Date(b.entrada);
+    //Returneamos la condicion por urgencia o por fecha
+    return porUrgencia || (Number.isNaN(difFecha) ? 0 : difFecha);
+  });
+
+  //Creamos un fragmento en memoria y guardamos todas las tarjetas de las reparaciones ordenadas
+  const fragmento = document.createDocumentFragment();
+  for(const r of ordenadas) {
+    fragmento.append(crearTarjeta(r))
+  }
+
+  //Metemos el fragmento a la lista
+  lista.replaceChildren(fragmento)
 }
