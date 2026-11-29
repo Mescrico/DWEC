@@ -26,7 +26,12 @@ export function elegirAlPulsar(lista) {
 //        enlace). El clic tiene que seguir subiendo: hay otros listeners más arriba que lo necesitan.
 //        Los enlaces sin data-interno, como siempre.
 export function enlacesInternos(raiz) {
-  throw new Error("Sin hacer");
+  raiz.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-interno]");
+    if(a) {
+      e.preventDefault()
+    }
+  })
 }
 
 // ✍️ TU TURNO ─────────────────────────────────────────────────────────────────
@@ -41,7 +46,29 @@ export function enlacesInternos(raiz) {
 //        Tiene que funcionar aunque se pulse el <span> de dentro del botón y con las tarjetas que se
 //        pinten DESPUÉS. Y otros listeners de más arriba (document) tienen que seguir enterándose del clic.
 export function conectarAcciones(lista, taller, { mecanico, alCambiar, alError }) {
-  throw new Error("Sin hacer");
+  lista.addEventListener("click", (e) => {
+    try {
+      const boton = e.target.closest("[data-accion]")
+      if(!boton) {
+        return;
+      }
+      const accion = boton.dataset.accion
+      const id = Number(boton.closest("li.reparacion").dataset.id)
+      if(accion === "empezar") {
+        taller.asignar(id, mecanico)
+      }
+      if(accion === "terminar") {
+        taller.terminar(id)
+      }
+    } catch (error) {
+      if(!(error instanceof ErrorTaller)) {
+        throw error;
+      }
+      alError(error)
+      return;
+    }
+    alCambiar();
+  })
 }
 
 // ➕ OPCIONAL (para ir a por nota) · Todo junto (usa pintarLista del bloque 2 y tu conectarAcciones):
@@ -53,5 +80,22 @@ export function conectarAcciones(lista, taller, { mecanico, alCambiar, alError }
 //          - si hay un ErrorTaller: su mensaje en #aviso (visible) y la lista como estaba.
 //        Por muchas veces que se llame a pintar(), un clic hace la acción UNA sola vez.
 export function montarLista(raiz, taller, mecanico) {
-  throw new Error("Sin hacer");
+  const lista = raiz.querySelector("#reparaciones")
+  const aviso = raiz.querySelector("#aviso")
+  function pintar() {
+    pintarLista(lista, taller.reparaciones());
+  }
+  conectarAcciones(lista, taller, {
+    mecanico,
+    alCambiar: () => {
+      aviso.hidden = true
+      pintar()
+    },
+    alError: (error) => {
+      aviso.hidden = false
+      aviso.textContent = error.message
+    }
+  })
+  pintar();
+  return pintar;
 }
