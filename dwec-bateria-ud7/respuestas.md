@@ -7,7 +7,7 @@ Es lo que te preguntarán en la defensa de la práctica.
 Porque class es una palabra reservada de JS. Lo escapa sin crear etiquetas
 
 2. En `TarjetaLibro`, ¿por qué usas `<Autor … />` en vez de copiar su `<p>`? ¿Qué ganas si mañana cambia el formato del autor?
-
+Por si algun dia cambiamos el como se pinta el autor, se cambia en todos y no vamos uno a uno.
 3. ¿Qué es `children`? Pon un ejemplo de un componente de la batería que no sabe qué lleva dentro.
 
 4. ¿Por qué `{reservas && <p>…</p>}` puede pintar un «0»? ¿Cómo lo evitas?
